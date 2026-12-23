@@ -1,0 +1,58 @@
+// Create each measure in the fact_shipment table: Modelling > New measure.
+// Create them in this order, because later ones use earlier ones.
+
+// Paper products with a known origin. KEEPFILTERS keeps the visual's own filters active.
+Sourced Shipments =
+CALCULATE (
+    COUNTROWS ( fact_shipment ),
+    KEEPFILTERS ( dim_product[product_type] = "Paper" ),
+    KEEPFILTERS ( dim_origin[origin] <> "Unknown" )
+)
+
+Origins =
+COUNTROWS ( FILTER ( VALUES ( dim_origin[origin] ), [Sourced Shipments] > 0 ) )
+
+// Format as percentage.
+Origin Share % =
+DIVIDE (
+    [Sourced Shipments],
+    CALCULATE ( [Sourced Shipments], REMOVEFILTERS ( dim_origin ) )
+)
+
+// Format as percentage.
+Top Origin Share % =
+VAR Total = [Sourced Shipments]
+RETURN
+    MAXX ( VALUES ( dim_origin[origin] ), DIVIDE ( [Sourced Shipments], Total ) )
+
+// Shows every name when countries tie for first place.
+Top Origin =
+VAR Leaders =
+    TOPN (
+        1,
+        FILTER ( VALUES ( dim_origin[origin] ), [Sourced Shipments] > 0 ),
+        [Sourced Shipments]
+    )
+RETURN
+    CONCATENATEX ( Leaders, dim_origin[origin], " / ", dim_origin[origin] )
+
+// Herfindahl-Hirschman Index: 10,000 means a single origin. Format as whole number.
+HHI =
+VAR Total = [Sourced Shipments]
+RETURN
+    SUMX (
+        VALUES ( dim_origin[origin] ),
+        VAR SharePct = 100 * DIVIDE ( [Sourced Shipments], Total )
+        RETURN SharePct * SharePct
+    )
+
+Concentration =
+VAR Score = [HHI]
+RETURN
+    SWITCH (
+        TRUE (),
+        [Sourced Shipments] < 10, "Too few records",
+        Score > 1800, "High",
+        Score >= 1000, "Moderate",
+        "Low"
+    )

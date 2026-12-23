@@ -1,98 +1,77 @@
-## Paper Inventory - Database Design and Implementation
-	
-### Description :
-	
-*** This project requires me to use Python and SQLite to build and run a database that will hold data about paper imports that is taken from an Excel file. I create a table called "product_data" with several fields such as HS Code, Product Description, Shipper and Consignee Names, Standard Quantity, and Country Details using SQL after reading the data using pandas. I use the "tabulate" programme to format and show the data as an orderly table, which improves readability and makes it easier to analyse paper inputs.
-	
-	
-Technologies  and tools used: 
-	
-| Python language and SQLite database engine|
-|:---------------:|
-| pandas, sqlite3 and tabulate library.|
-	
+# Paper sourcing risk: where does the supply depend on one country?
 
-File name : 
-``paper_import.ipynb``
-``paper_inventory.xlsx``
+[![CI](https://github.com/joelcazu/paper-inventory/actions/workflows/ci.yml/badge.svg)](https://github.com/joelcazu/paper-inventory/actions/workflows/ci.yml)
 
-Data Source: https://www.volza.com/p/paper/import/import-in-canada/
- 
+**Business question:** a buyer sees many supplier countries and assumes the supply is safe.
+Is it, once you look at each product category?
 
-#### 1 - Import Statements and Libraries: 
+I took 100 raw shipment records, cleaned and modelled them, and measured how concentrated
+the sourcing is.
 
-```python
-import pandas as pd
-import sqlite3
+![Chile paper records by origin: Brazil supplies 33% overall but 91% of printing and writing paper](docs/images/chile_sourcing.png)
+
+## What I found
+
+1. **A diversified total can hide a dependency.** Chile's paper records come from 9 countries,
+   but 10 of the 11 printing and writing paper records come from Brazil.
+2. **28% of the "paper" records are not paper.** The source was a keyword search, so it caught
+   *Paper Mate* pens and spices "packed in 400 paper bags". Classifying by customs (HS) code
+   instead of keyword set aside 26 of the 92 unique records.
+3. **One striking result is not real.** Every Canadian record comes from India. That points
+   to how the sample was collected, so I don't report it as a supply risk.
+
+**What I would recommend:** confirm the Brazil dependency on a full year of customs data by
+value. If it holds, qualify a second source for printing paper first.
+
+## What this data cannot tell you
+
+It is a small sample with no dates, prices or comparable quantity units. It supports no claims
+about trends, spending or national imports. All shares count shipment records.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Excel workbook] --> B[Clean and classify<br>Python, pandas]
+    B --> C[(Star schema<br>SQLite)]
+    C --> D[Business questions<br>SQL]
+    C --> E[Power BI tables<br>CSV]
+    D --> F[Notebook and chart]
 ```
 
-#### 2 - Read Data from the "Data Sheet":  This code read de file called "paper_inventory.xlsx" data sheet using Python's Pandas module and stores it in the variable data.
+| Skill | Where to look |
+|---|---|
+| Data cleaning | [`clean.py`](src/paper_imports/clean.py): duplicates, a missing code recovered from free text, a report of every change |
+| Data modelling | [`schema.sql`](sql/schema.sql): fact and dimension tables with foreign keys |
+| SQL | [`sql/analysis`](sql/analysis): window functions, CTEs, concentration index |
+| BI | [`powerbi`](powerbi): star-schema tables, DAX measures, theme, report design |
+| Testing | [`tests`](tests): run automatically on every push |
+| Storytelling | [`analysis.ipynb`](notebooks/analysis.ipynb): the analysis step by step |
 
-```python 
-excel_file = "paper_inventory.xlsx"
-sheet_name = "Data Sheet"
-data = pd.read_excel(excel_file, sheet_name)
+## Power BI report
 
+The data model, [DAX measures](powerbi/measures.dax) and [build guide](powerbi/BUILD_GUIDE.md)
+are in [`powerbi`](powerbi). The guide lists the figures the report should show.
+
+## Run it yourself
+
+Needs Python 3.10 or later.
+
+```bash
+git clone https://github.com/joelcazu/paper-inventory.git
+cd paper-inventory
+pip install -e ".[dev]"
+python -m paper_imports   # rebuilds the database, Power BI tables and chart
+pytest
 ```
 
-#### 3 - Database implementation - This code generates a cursor for executing SQL queries, establishes a connection to a SQLite database called "output.db", and defines a SQL query to build the table "product_data" with particular column names and let ready to store product-related data.
+## Choices worth explaining
 
+- **Exact duplicates are removed (8 rows).** With no shipment ID I can't prove they are
+  errors, so 3 near-matches with different wording are kept and reported.
+- **The database is rebuilt on each run.** An earlier version appended, so running it five
+  times stored 500 rows instead of 100. A test now prevents that.
+- **HHI bands follow the 2023 US Merger Guidelines** (above 1,800 is high). They were written
+  for market competition, so here they are only a rule of thumb.
 
- ```python 
-db_connection = sqlite3.connect("output.db")
-cursor = db_connection.cursor()
-
-create_table_query = """
-CREATE TABLE IF NOT EXISTS product_data (
-    HS_Code TEXT,
-    Product_Description TEXT,
-    Shipper_Name TEXT,
-    Consignee_Name TEXT,
-    Standard_Qty TEXT,
-    Country_Of_Origin TEXT,
-    Country_of_Destination TEXT
-);
-"""
-cursor.execute(create_table_query)
-```
-
-#### 4 - Display formatted table from SQLite - The command "tabulate" is used to retrieve shipping data from a SQLite database and show it as a structured table.
-
- 
-
-```python
-import sqlite3
-from tabulate import tabulate
-
-# Connect to the SQLite database and retrieve data
-db_connection = sqlite3.connect("output.db")
-cursor = db_connection.cursor()
-
-select_query = """
-SELECT * FROM product_data;
-"""
-
-cursor.execute(select_query)
-data = cursor.fetchall()
-
-db_connection.close()
-
-# Convert the data to a list of dictionaries for tabulate
-table_data = []
-for row in data:
-    table_data.append({
-        "HS Code": row[0],
-        "Product Description": row[1],
-        "Shipper Name": row[2],
-        "Consignee Name": row[3],
-        "Standard Qty": row[4],
-        "Country Of Origin": row[5],
-        "Country of Destination": row[6]
-    })
-
-# Print the data in a tabular format
-table_format = "grid"  
-# You can choose other formats like "grid", "plain", "pipe", "html", etc.
-print(tabulate(table_data, headers="keys", tablefmt=table_format))
-```
-![error](https://github.com/joelcazu/paper-inventory/blob/223a492b00a96b427968598a2adc3081b7d8c34c/printout_inventory.png)	
+Data: sample of shipment records from [Volza](https://www.volza.com/p/paper/import/import-in-canada/).
