@@ -44,14 +44,14 @@ flowchart LR
 | Data cleaning | [`clean.py`](src/paper_imports/clean.py): duplicates, a missing code recovered from free text, a report of every change |
 | Data modelling | [`schema.sql`](sql/schema.sql): fact and dimension tables with foreign keys |
 | SQL | [`sql/analysis`](sql/analysis): window functions, CTEs, concentration index |
-| BI | [`powerbi`](powerbi): star-schema tables, DAX measures, theme, report design |
+| BI | [`powerbi`](powerbi): star-schema tables, DAX measures, theme |
 | Testing | [`tests`](tests): run automatically on every push |
 | Storytelling | [`analysis.ipynb`](notebooks/analysis.ipynb): the analysis step by step |
 
 ## Power BI report
 
-The data model, [DAX measures](powerbi/measures.dax) and [build guide](powerbi/BUILD_GUIDE.md)
-are in [`powerbi`](powerbi). The guide lists the figures the report should show.
+The star-schema tables, [DAX measures](powerbi/measures.dax) and theme are in
+[`powerbi`](powerbi).
 
 ## Run it yourself
 
