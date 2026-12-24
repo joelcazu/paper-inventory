@@ -6,3 +6,6 @@ __pycache__/
 .ipynb_checkpoints/
 # Rebuilt by `python -m paper_imports`
 data/paper_imports.db
+# Power BI Desktop's local settings and data cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

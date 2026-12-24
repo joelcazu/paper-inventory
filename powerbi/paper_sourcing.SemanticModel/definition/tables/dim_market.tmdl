@@ -1,0 +1,27 @@
+table dim_market
+
+	column market_key
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: market_key
+
+	column market
+		dataType: string
+		summarizeBy: none
+		sourceColumn: market
+
+	partition dim_market = m
+		mode: import
+		source =
+				let
+					// Clean rows from data/dim_market.csv, embedded so the report opens anywhere.
+					Source = #table(type table [market_key = Int64.Type, market = text], {
+						{2, "Canada"},
+						{3, "Chile"},
+						{13, "New Zealand"},
+						{18, "Turkey"}
+					})
+				in
+					Source

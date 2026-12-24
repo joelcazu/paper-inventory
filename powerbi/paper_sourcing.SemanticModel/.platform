@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "paper_sourcing"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7cc40640-efbc-46ce-a06e-fc1120db70c0"
+  }
+}

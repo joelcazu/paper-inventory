@@ -1,0 +1,11 @@
+relationship b095bdaf-4fa4-41c4-b0b6-304f5d57cad6
+	fromColumn: fact_shipment.product_key
+	toColumn: dim_product.product_key
+
+relationship b94319f6-e5b8-4f7e-b798-7dc9ab0c8493
+	fromColumn: fact_shipment.origin_key
+	toColumn: dim_origin.origin_key
+
+relationship a6584624-4d7d-482e-a951-ec1387b21cbc
+	fromColumn: fact_shipment.market_key
+	toColumn: dim_market.market_key

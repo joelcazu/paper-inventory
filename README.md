@@ -35,7 +35,7 @@ flowchart LR
     A[Excel workbook] --> B[Clean and classify<br>Python, pandas]
     B --> C[(Star schema<br>SQLite)]
     C --> D[Business questions<br>SQL]
-    C --> E[Power BI tables<br>CSV]
+    C --> E[Interactive report<br>Power BI]
     D --> F[Notebook and chart]
 ```
 
@@ -44,14 +44,19 @@ flowchart LR
 | Data cleaning | [`clean.py`](src/paper_imports/clean.py): duplicates, a missing code recovered from free text, a report of every change |
 | Data modelling | [`schema.sql`](sql/schema.sql): fact and dimension tables with foreign keys |
 | SQL | [`sql/analysis`](sql/analysis): window functions, CTEs, concentration index |
-| BI | [`powerbi`](powerbi): star-schema tables, DAX measures, theme |
+| BI | [`powerbi`](powerbi): star-schema model, DAX measures, interactive report |
 | Testing | [`tests`](tests): run automatically on every push |
 | Storytelling | [`analysis.ipynb`](notebooks/analysis.ipynb): the analysis step by step |
 
 ## Power BI report
 
-The star-schema tables, [DAX measures](powerbi/measures.dax) and theme are in
-[`powerbi`](powerbi).
+An interactive report: filter by market and category to see which country each paper category
+leans on. To open it, download the repository, open `powerbi/paper_sourcing.pbip` in a recent
+Power BI Desktop (free, Windows) and select **Refresh**.
+
+It is saved as a Power BI project, so the
+[data model and DAX measures](powerbi/paper_sourcing.SemanticModel/definition/tables/fact_shipment.tmdl)
+can be read here as text.
 
 ## Run it yourself
 

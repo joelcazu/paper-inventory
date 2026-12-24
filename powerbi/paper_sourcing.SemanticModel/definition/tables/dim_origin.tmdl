@@ -1,0 +1,41 @@
+table dim_origin
+
+	column origin_key
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: origin_key
+
+	column origin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: origin
+
+	partition dim_origin = m
+		mode: import
+		source =
+				let
+					// Clean rows from data/dim_origin.csv, embedded so the report opens anywhere.
+					Source = #table(type table [origin_key = Int64.Type, origin = text], {
+						{1, "Brazil"},
+						{2, "Canada"},
+						{3, "Chile"},
+						{4, "China"},
+						{5, "Denmark"},
+						{6, "France"},
+						{7, "Germany"},
+						{8, "India"},
+						{9, "Italy"},
+						{10, "Malaysia"},
+						{11, "Mexico"},
+						{12, "Nepal"},
+						{14, "Panama"},
+						{15, "South Korea"},
+						{16, "Taiwan"},
+						{17, "Thailand"},
+						{19, "United States"},
+						{20, "Unknown"}
+					})
+				in
+					Source

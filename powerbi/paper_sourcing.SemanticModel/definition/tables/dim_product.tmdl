@@ -1,0 +1,85 @@
+table dim_product
+
+	column product_key
+		dataType: int64
+		isHidden
+		isKey
+		summarizeBy: none
+		sourceColumn: product_key
+
+	column hs_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: hs_code
+
+	column product_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_type
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+					// Clean rows from data/dim_product.csv, embedded so the report opens anywhere.
+					Source = #table(type table [product_key = Int64.Type, hs_code = text, product_type = text, category = text], {
+						{1, "09042219", "Not paper", "Not paper"},
+						{2, "09093200", "Not paper", "Not paper"},
+						{3, "12075090", "Not paper", "Not paper"},
+						{4, "37032000", "Not paper", "Not paper"},
+						{5, "38249020", "Not paper", "Not paper"},
+						{6, "39191020", "Not paper", "Not paper"},
+						{7, "39202090", "Not paper", "Not paper"},
+						{8, "47071090", "Paper", "Recovered paper"},
+						{9, "48021010", "Paper", "Printing & writing paper"},
+						{10, "48025510", "Paper", "Printing & writing paper"},
+						{11, "48025610", "Paper", "Printing & writing paper"},
+						{12, "48025710", "Paper", "Printing & writing paper"},
+						{13, "48030010", "Paper", "Tissue & hygiene"},
+						{14, "48045100", "Paper", "Kraft & packaging paper"},
+						{15, "48052400", "Paper", "Kraft & packaging paper"},
+						{16, "48059100", "Paper", "Kraft & packaging paper"},
+						{17, "48092010", "Paper", "Coated & specialty paper"},
+						{18, "48092020", "Paper", "Coated & specialty paper"},
+						{19, "48092090", "Paper", "Coated & specialty paper"},
+						{20, "48101310", "Paper", "Coated & specialty paper"},
+						{21, "48102990", "Paper", "Coated & specialty paper"},
+						{22, "48103100", "Paper", "Coated & specialty paper"},
+						{23, "48114110", "Paper", "Coated & specialty paper"},
+						{24, "48115100", "Paper", "Coated & specialty paper"},
+						{25, "48119091", "Paper", "Coated & specialty paper"},
+						{26, "48131000", "Paper", "Cigarette paper"},
+						{27, "48139090", "Paper", "Cigarette paper"},
+						{28, "48171000", "Paper", "Stationery"},
+						{29, "48182030", "Paper", "Tissue & hygiene"},
+						{30, "48192090", "Paper", "Bags & boxes"},
+						{31, "48193000", "Paper", "Bags & boxes"},
+						{32, "48194000", "Paper", "Bags & boxes"},
+						{33, "48196000", "Paper", "Bags & boxes"},
+						{34, "48201010", "Paper", "Stationery"},
+						{35, "48201090", "Paper", "Stationery"},
+						{36, "48211010", "Paper", "Labels & other articles"},
+						{37, "48234000", "Paper", "Labels & other articles"},
+						{38, "4823908850", "Paper", "Labels & other articles"},
+						{39, "48239099", "Paper", "Labels & other articles"},
+						{40, "49019900", "Not paper", "Not paper"},
+						{41, "50079000", "Not paper", "Not paper"},
+						{42, "56012100", "Not paper", "Not paper"},
+						{43, "59119000", "Not paper", "Not paper"},
+						{44, "84411090", "Not paper", "Not paper"},
+						{45, "84419000", "Not paper", "Not paper"},
+						{46, "84833020", "Not paper", "Not paper"},
+						{47, "84841000", "Not paper", "Not paper"},
+						{48, "90318000", "Not paper", "Not paper"},
+						{49, "95051000", "Not paper", "Not paper"},
+						{50, "96081010", "Not paper", "Not paper"},
+						{51, "96082020", "Not paper", "Not paper"},
+						{52, "96092000", "Not paper", "Not paper"}
+					})
+				in
+					Source
